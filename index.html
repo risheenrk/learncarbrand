@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Learn Car Brands</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: "Segoe UI", Arial, sans-serif;
+  background: #f4f6f8;
+  color: #111;
+}
+
+/* Header */
+h1 {
+  margin: 0;
+  padding: 18px;
+  background: #1673ff;
+  color: white;
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+/* Grid */
+.grid {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 25px;
+}
+
+/* Card */
+.card {
+  background: white;
+  border-radius: 16px;
+  padding: 20px 15px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 26px rgba(0,0,0,0.15);
+}
+
+.card img {
+  width: 90px;
+  height: 90px;
+  object-fit: contain;
+}
+
+.brand-name {
+  margin-top: 12px;
+  font-weight: 600;
+  color: #111;
+}
+
+/* Modal */
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+
+.modal-content {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  width: 320px;
+  text-align: center;
+  color: #111;
+}
+
+.modal-content img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+.close {
+  margin-top: 15px;
+  padding: 8px 16px;
+  border: none;
+  background: #ef4444;
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.footer {
+  text-align: center;
+  margin: 40px 0 20px;
+  font-size: 14px;
+  color: #444;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🚗 Learn Car Brands</h1>
+
+<div class="grid" id="brandGrid"></div>
+<!-- Modal -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <img id="modalImg">
+    <h2 id="modalTitle"></h2>
+    <p id="modalInfo"></p>
+    <button class="close" onclick="closeModal()">Close</button>
+  </div>
+</div>
+
+<script>
+const brands = [
+  { name: "Honda", logo: "logos/honda.png", info: "Reliable Japanese brand." },
+  { name: "Lexus", logo: "logos/lexus.png", info: "Luxury brand by Toyota." },
+  { name: "Audi", logo: "logos/audi.png", info: "German premium automaker." },
+  { name: "Porsche", logo: "logos/porsche.png", info: "High-performance sports cars." },
+  { name: "Jeep", logo: "logos/jeep.png", info: "Off-road SUV specialist." },
+  { name: "Hyundai", logo: "logos/hyundai.png", info: "South Korean global brand." },
+  { name: "Kia", logo: "logos/kia.png", info: "Stylish & affordable cars." },
+  { name: "Renault", logo: "logos/renault.png", info: "French car manufacturer." },
+  { name: "Peugeot", logo: "logos/peugeot.png", info: "French automobile brand." },
+  { name: "Citroën", logo: "logos/citroen.png", info: "Innovative French cars." },
+  { name: "Ferrari", logo: "logos/ferrari.png", info: "Italian supercar legend." },
+  { name: "Lamborghini", logo: "logos/lamborghini.png", info: "Extreme performance cars." },
+  { name: "Fiat", logo: "logos/fiat.png", info: "Italian compact cars." },
+  { name: "Rolls-Royce", logo: "logos/rolls-royce.png", info: "Ultra-luxury British brand." },
+  { name: "Bentley", logo: "logos/bentley.png", info: "Luxury performance vehicles." },
+  { name: "Jaguar", logo: "logos/jaguar.png", info: "British luxury & sports cars." },
+  { name: "Land Rover", logo: "logos/land-rover.png", info: "Premium SUVs & off-roaders." },
+  { name: "MG", logo: "logos/mg.png", info: "British-origin global brand." },
+  { name: "Tata Motors", logo: "logos/tata.png", info: "India’s largest automaker." },
+  { name: "Mahindra", logo: "logos/mahindra.png", info: "Indian SUV specialist." },
+  { name: "Maruti Suzuki", logo: "logos/maruti-suzuki.png", info: "India’s most popular car brand." },
+  { name: "Nissan", logo: "logos/nissan.png", info: "Japanese global brand." },
+  { name: "Toyota", country: "Japan", logo: "https://upload.wikimedia.org/wikipedia/commons/9/9d/Toyota_carlogo.svg", info: "Toyota is Japan's largest car manufacturer, known for reliability." },
+  { name: "Mitsubishi", country: "Japan", logo: "https://upload.wikimedia.org/wikipedia/commons/5/5a/Mitsubishi_logo.svg", info: "Mitsubishi makes SUVs and electric cars." },  
+  { name: "Volkswagen", country: "Germany", logo: "https://upload.wikimedia.org/wikipedia/commons/6/6d/Volkswagen_logo_2019.svg", info: "Volkswagen means 'people's car' in German." },
+  { name: "BMW", country: "Germany", logo: "https://upload.wikimedia.org/wikipedia/commons/4/44/BMW.svg", info: "BMW is known for sporty luxury vehicles." },
+  { name: "Mercedes-Benz", country: "Germany", logo: "https://upload.wikimedia.org/wikipedia/commons/9/90/Mercedes-Logo.svg", info: "Mercedes-Benz stands for luxury and innovation." },
+  { name: "Ford", country: "USA", logo: "https://upload.wikimedia.org/wikipedia/commons/3/3e/Ford_logo_flat.svg", info: "Ford is an American pioneer of mass car production." },
+  { name: "Chevrolet", country: "USA", logo: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Chevrolet-logo.png", info: "Chevrolet is known for muscle cars and trucks." },
+  { name: "Tesla", country: "USA", logo: "https://upload.wikimedia.org/wikipedia/commons/b/bd/Tesla_Motors.svg", info: "Tesla specializes in electric vehicles." },
+];
+
+const grid = document.getElementById("brandGrid");
+const modal = document.getElementById("modal");
+const modalImg = document.getElementById("modalImg");
+const modalTitle = document.getElementById("modalTitle");
+const modalInfo = document.getElementById("modalInfo");
+
+brands.forEach((brand, index) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <img src="${brand.logo}" alt="${brand.name}">
+    <div class="brand-name">${brand.name}</div>
+  `;
+  card.onclick = () => openModal(index);
+  grid.appendChild(card);
+});
+
+function openModal(index) {
+  modalImg.src = brands[index].logo;
+  modalTitle.innerText = brands[index].name;
+  modalInfo.innerText = brands[index].info;
+  modal.style.display = "flex";
+}
+
+function closeModal() {
+  modal.style.display = "none";
+}
+</script>
+<footer class="footer">
+  Made with ❤️ by T I A C for learning
+</footer>
+</body>
+</html>
